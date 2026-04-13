@@ -45,6 +45,20 @@ class FactRetriever:
         self.jaccard_weight = jaccard_weight
         self.hrr_weight = hrr_weight
 
+    def _bump_retrievals(self, results: list[dict]) -> None:
+        """Increment retrieval_count for matched facts."""
+        if not results:
+            return
+        ids = [r["fact_id"] for r in results if "fact_id" in r]
+        if not ids:
+            return
+        placeholders = ",".join("?" * len(ids))
+        self.store._conn.execute(
+            f"UPDATE facts SET retrieval_count = retrieval_count + 1 WHERE fact_id IN ({placeholders})",
+            ids,
+        )
+        self.store._conn.commit()
+
     def search(
         self,
         query: str,
@@ -109,6 +123,8 @@ class FactRetriever:
         # Strip raw HRR bytes — callers expect JSON-serializable dicts
         for fact in results:
             fact.pop("hrr_vector", None)
+
+        self._bump_retrievals(results)
         return results
 
     def probe(
@@ -187,7 +203,9 @@ class FactRetriever:
             scored.append(fact)
 
         scored.sort(key=lambda x: x["score"], reverse=True)
-        return scored[:limit]
+        result = scored[:limit]
+        self._bump_retrievals(result)
+        return result
 
     def related(
         self,
@@ -255,7 +273,9 @@ class FactRetriever:
             scored.append(fact)
 
         scored.sort(key=lambda x: x["score"], reverse=True)
-        return scored[:limit]
+        result = scored[:limit]
+        self._bump_retrievals(result)
+        return result
 
     def reason(
         self,
@@ -333,7 +353,9 @@ class FactRetriever:
             scored.append(fact)
 
         scored.sort(key=lambda x: x["score"], reverse=True)
-        return scored[:limit]
+        result = scored[:limit]
+        self._bump_retrievals(result)
+        return result
 
     def contradict(
         self,

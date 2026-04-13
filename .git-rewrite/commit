@@ -1,0 +1,22 @@
+tree 3d17c3f9680727e22eb2372827a4091404d6cd98
+parent a43269e3b1f3eb605faee17fe82926cbf0a91523
+author luyao618 <364939526@qq.com> 1775794497 +0800
+committer Teknium <teknium1@gmail.com> 1775880934 -0700
+gpgsig -----BEGIN SSH SIGNATURE-----
+ U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg+lY8ATZYxtnR8BnzGyqJMgmoDb
+ yoMF8au7yQ+uk3JRsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5
+ AAAAQDFXcuDZDdbMRTpRMz/nuQ5wQYkZ+imD+eCHPYhg/rkFVN/5WUDQq8zw8DFbNLaw0c
+ a9HF+QTe4pdJPoGJcb+As=
+ -----END SSH SIGNATURE-----
+
+fix(tools): remove dead code in _is_likely_binary and harden _check_lint against brace paths
+
+- Remove unreachable `if not content_sample` branch inside the truthy
+  `if content_sample` block in `_is_likely_binary()` (dead code that
+  could never execute).
+- Replace `linter_cmd.format(file=...)` with `linter_cmd.replace("{file}", ...)`
+  in `_check_lint()` so file paths containing curly braces (e.g.
+  `src/{test}.py`) no longer raise KeyError/ValueError.
+- Add 16 unit tests covering both fixes and edge cases.
+
+Co-Authored-By: Claude Opus 4.6 (1M context) <noreply@anthropic.com>
